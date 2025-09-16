@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{base :: head}"></th:block>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        .charts-section {
+            margin: 2rem 0;
+        }
+        
+        .chart-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .chart-card {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .chart-card h3 {
+            margin-bottom: 1rem;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .chart-card canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{base :: header}"></div>
+
+    <main class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <p>Quản lý hệ thống gym</p>
+        </div>
+
+        <div class="dashboard-content">
+            <div>
+                <div class="stats-section">
+                    <div class="stat-item">
+                        <span class="stat-number" th:text="${totalUsers}">0</span>
+                        <div class="stat-label">Người dùng</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" th:text="${totalTrainers}">0</span>
+                        <div class="stat-label">Huấn luyện viên</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" th:text="${totalClasses}">0</span>
+                        <div class="stat-label">Lớp học</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" th:text="${totalDevices}">0</span>
+                        <div class="stat-label">Thiết bị</div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" th:text="${totalAssignments}">0</span>
+                        <div class="stat-label">Phân công PT</div>
+                    </div>
+                </div>
+
+                <div class="actions-section">
+                    <h2>Quản lý</h2>
+                    <div class="actions-list">
+                        <a href="/admin/users" class="action-link">
+                            <span class="action-text">Người dùng</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        <a href="/admin/trainers" class="action-link">
+                            <span class="action-text">Huấn luyện viên</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        <a href="/admin/classes" class="action-link">
+                            <span class="action-text">Lớp học</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        <a href="/admin/devices" class="action-link">
+                            <span class="action-text">Thiết bị</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        <a href="/admin/packages" class="action-link">
+                            <span class="action-text">Gói tập</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        <a href="/admin/pt-assignments" class="action-link">
+                            <span class="action-text">Quản lý phân công PT</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="quick-actions">
+                    <div class="quick-action-card">
+                        <h4>Thao tác nhanh</h4>
+                        <ul class="quick-action-list">
+                            <li><a href="/admin/users/create">Thêm người dùng mới</a></li>
+                            <li><a href="/admin/classes/new">Tạo lớp học mới</a></li>
+                            <li><a href="/admin/packages/new">Thêm gói tập</a></li>
+                            <li><a href="/admin/pt-assignments/create">Tạo phân công PT mới</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-section">
+            <div class="chart-row">
+                <div class="chart-card">
+                    <h3>Thống kê người dùng theo tháng</h3>
+                    <canvas id="userChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Phân bố gói tập</h3>
+                    <canvas id="packageChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            <div class="chart-row">
+                <div class="chart-card">
+                    <h3>Thu nhập theo thời gian</h3>
+                    <canvas id="revenueChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>So sánh phương thức thanh toán</h3>
+                    <canvas id="paymentChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <div class="detail-card">
+                <h3>Thống kê</h3>
+                <div class="detail-content">
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${userCount}">0</span>
+                        <div class="detail-label">Người dùng</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${ptCount}">0</span>
+                        <div class="detail-label">Huấn luyện viên</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${activeClasses}">0</span>
+                        <div class="detail-label">Lớp đang hoạt động</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${activeDevices}">0</span>
+                        <div class="detail-label">Thiết bị đang sử dụng</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-card">
+                <h3>Thống kê phân công PT</h3>
+                <div class="detail-content">
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${pendingAssignments}">0</span>
+                        <div class="detail-label">Đang chờ phân công</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${activeAssignments}">0</span>
+                        <div class="detail-label">Đang hoạt động</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${completedAssignments}">0</span>
+                        <div class="detail-label">Đã hoàn thành</div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-number" th:text="${totalAssignments}">0</span>
+                        <div class="detail-label">Tổng cộng</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{base :: footer}"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script th:inline="javascript">
+        const userData = /*[[${userMonthlyData}]]*/ [];
+        const packageData = /*[[${packageDistributionData}]]*/ [];
+        const revenueData = /*[[${revenueData}]]*/ [];
+        const paymentData = /*[[${paymentMethodData}]]*/ [];
+        
+        const userCtx = document.getElementById('userChart').getContext('2d');
+        new Chart(userCtx, {
+            type: 'bar',
+            data: {
+                labels: userData.map(item => item.month),
+                datasets: [{
+                    label: 'Số người dùng mới',
+                    data: userData.map(item => item.count),
+                    backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        const packageCtx = document.getElementById('packageChart').getContext('2d');
+        new Chart(packageCtx, {
+            type: 'doughnut',
+            data: {
+                labels: packageData.map(item => item.name),
+                datasets: [{
+                    data: packageData.map(item => item.count),
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(153, 102, 255, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+        
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: revenueData.map(item => item.month),
+                datasets: [{
+                    label: 'Thu nhập (VNĐ)',
+                    data: revenueData.map(item => item.amount),
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+        new Chart(paymentCtx, {
+            type: 'bar',
+            data: {
+                labels: paymentData.map(item => item.method),
+                datasets: [{
+                    label: 'Số lượng giao dịch',
+                    data: paymentData.map(item => item.count),
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.8)',
+                        'rgba(54, 162, 235, 0.8)',
+                        'rgba(255, 205, 86, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

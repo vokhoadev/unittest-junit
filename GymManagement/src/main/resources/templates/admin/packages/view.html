@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Chi tiết gói tập</title>
+    <th:block th:replace="~{base :: head}"></th:block>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div th:replace="~{base :: header}"></div>
+    
+    <main class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="mb-0">
+                                    <i class="fas fa-dumbbell me-2"></i>Chi tiết gói tập
+                                </h4>
+                                <p class="mb-0 mt-1">Thông tin chi tiết về gói tập</p>
+                            </div>
+                            <div>
+                                <a th:href="@{/admin/packages/edit/{id}(id=${package.packageId})}" 
+                                   class="btn btn-warning me-2">
+                                    <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                                </a>
+                                <button type="button" class="btn btn-danger delete-btn"
+                                        th:attr="data-package-id=${package.packageId}, data-package-name=${package.name}">
+                                    <i class="fas fa-trash me-1"></i>Xóa
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <a href="/admin/packages" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-1"></i>Quay lại danh sách
+                            </a>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Thông tin cơ bản</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="fw-bold">ID:</td>
+                                                <td th:text="${package.packageId}"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Tên gói:</td>
+                                                <td th:text="${package.name}"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Thời hạn:</td>
+                                                <td>
+                                                    <span class="badge bg-info" th:text="${package.durationMonths + ' tháng'}"></span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Giá:</td>
+                                                <td>
+                                                    <span class="text-success fw-bold" 
+                                                          th:text="${package.price + ' VNĐ'}"></span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Thông tin hệ thống</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td class="fw-bold">Ngày tạo:</td>
+                                                <td th:text="${package.createdAt != null ? package.createdAt.toString() : 'N/A'}"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Ngày cập nhật:</td>
+                                                <td th:text="${package.updatedAt != null ? package.updatedAt.toString() : 'Chưa cập nhật'}"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="fw-bold">Trạng thái:</td>
+                                                <td>
+                                                    <span class="badge bg-success">Đang hoạt động</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Mô tả</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p th:text="${package.description != null and package.description != '' ? package.description : 'Không có mô tả'}"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Giao dịch MoMo của gói</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Order ID</th>
+                                                        <th>Số tiền</th>
+                                                        <th>User ID</th>
+                                                        <th>Trạng thái</th>
+                                                        <th>Mã GD</th>
+                                                        <th>Thời gian</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr th:each="p : ${momoPayments}">
+                                                        <td th:text="${p.orderId}"></td>
+                                                        <td th:text="${p.amount}"></td>
+                                                        <td th:text="${p.userId}"></td>
+                                                        <td>
+                                                            <span class="badge"
+                                                                  th:classappend="${p.status != null and p.status.toString() == 'COMPLETED'} ? 'bg-success' : (${p.status != null and p.status.toString() == 'PENDING'} ? 'bg-warning' : 'bg-secondary')"
+                                                                  th:text="${p.status != null ? p.status : 'N/A'}"></span>
+                                                        </td>
+                                                        <td th:text="${p.momoTransactionId != null ? p.momoTransactionId : '-'}"></td>
+                                                        <td th:text="${p.updatedAt != null ? #dates.format(p.updatedAt, 'yyyy-MM-dd HH:mm:ss') : (p.createdAt != null ? #dates.format(p.createdAt, 'yyyy-MM-dd HH:mm:ss') : 'N/A')}"></td>
+                                                    </tr>
+                                                    <tr th:if="${#lists.isEmpty(momoPayments)}">
+                                                        <td colspan="6" class="text-center text-muted">Chưa có giao dịch MoMo</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Thanh toán tiền mặt của gói</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Membership ID</th>
+                                                        <th>Số tiền</th>
+                                                        <th>Phương thức</th>
+                                                        <th>Trạng thái</th>
+                                                        <th>Ngày thanh toán</th>
+                                                        <th>Ghi chú</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr th:each="p : ${cashPayments}">
+                                                        <td th:text="${p.membershipId}"></td>
+                                                        <td th:text="${p.amount}"></td>
+                                                        <td>
+                                                            <span class="badge bg-info" th:text="${p.paymentMethod}"></span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge"
+                                                                  th:classappend="${p.paymentStatus != null and p.paymentStatus.toString() == 'COMPLETED'} ? 'bg-success' : (${p.paymentStatus != null and p.paymentStatus.toString() == 'PENDING'} ? 'bg-warning' : 'bg-danger')"
+                                                                  th:text="${p.paymentStatus != null ? p.paymentStatus : 'N/A'}"></span>
+                                                        </td>
+                                                        <td th:text="${p.paymentDate != null ? #dates.format(p.paymentDate, 'yyyy-MM-dd HH:mm:ss') : 'N/A'}"></td>
+                                                        <td th:text="${p.notes != null ? p.notes : '-'}"></td>
+                                                    </tr>
+                                                    <tr th:if="${#lists.isEmpty(cashPayments)}">
+                                                        <td colspan="6" class="text-center text-muted">Chưa có thanh toán tiền mặt</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <form id="deleteForm" method="post" style="display: none;">
+    </form>
+    
+    <div th:replace="~{base :: footer}"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButton = document.querySelector('.delete-btn');
+            deleteButton.addEventListener('click', function() {
+                const packageId = this.getAttribute('data-package-id');
+                const name = this.getAttribute('data-package-name');
+                if (confirm('Bạn có chắc chắn muốn xóa gói tập "' + name + '"?')) {
+                    const form = document.getElementById('deleteForm');
+                    form.action = '/admin/packages/delete/' + packageId;
+                    form.submit();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
